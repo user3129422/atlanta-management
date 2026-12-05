@@ -1,57 +1,36 @@
-# Atlanta Roleplay Management Bot
+# Oakridge Management Bot
 
-A Discord management bot for Atlanta Roleplay, built with `discord.py` and SQLite.
+A Discord management bot built with Python, discord.py and SQLite. The project keeps the existing moderation, staff, sessions, leave, Roblox and ticket systems, and adds staff lifecycle tools plus an interactive configuration panel.
 
-## Included systems
-
-- Staff promotions, demotions, infractions, and staff records
-- Session voting, session start/end announcements, attendance, and history
+## Systems
+- Staff promotions, demotions, infractions, staff history and member records
+- Infraction voiding with preserved original records and a void audit trail
+- Confirmed staff termination and retirement records
+- Interactive `/config` panel with read-only role, channel and permission discovery
 - Leave-of-absence requests and reviews
-- Kick, ban, and timeout commands
-- Roblox account linking and verification
-- Private support tickets, ticket actions, transcripts, and ratings
-- Member/server information, help, and management announcements
-- Shared embed styling for command responses and management logs
+- Session hosting, voting, attendance and history
+- Moderation, Roblox linking and support tickets with transcripts
 
-## Requirements
+## Setup
+1. Use Python 3.10 or newer.
+2. Install dependencies: `python3 -m pip install -r requirements.txt`.
+3. Set `DISCORD_TOKEN` and `GUILD_ID` in your local `.env` file.
+4. Enable the Server Members Intent in the Discord Developer Portal.
+5. Run `python3 -m compileall .`, then `python3 main.py`.
 
-- Python 3.10 or newer recommended
-- A Discord application and bot token
-- The bot invited to the server with the permissions required by the features you use
+Optional branding variables: `BOT_BRAND=Oakridge` and `BOT_FOOTER=OAKRIDGE • MANAGEMENT SYSTEMS`.
 
-## Setup on macOS
+## First-time server setup
+Run `/config` as an administrator. The scanner suggests likely existing staff roles (including Warning 1–3, Strike 1–3, HR, Senior HR, LOA and Retired) and channels (logs, staff feedback and applications). The panel also checks core bot permissions and shows the bot's highest role.
 
-1. Open this folder in VS Code.
-2. Create your private environment file by copying `.env.example` to `.env`.
-3. Open `.env` and set `DISCORD_TOKEN` to your bot's token. Keep this file private.
-4. Open the VS Code terminal in this folder and run:
+Discovery is read-only. It does not create, delete, rename, reorder or assign roles or channels. The scanner saves candidate IDs for review; it does not silently replace the project's configured role IDs.
 
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   python3 -m pip install -r requirements.txt
-   python3 -m compileall .
-   python3 main.py
-   ```
+## Staff commands added
+- `/voidinfraction`: marks an infraction void, retaining its original row and adding who/when/why metadata.
+- `/staffterminate`: opens an explicit confirmation before removing configured staff roles and recording termination.
+- `/staffretire`: records a retirement without changing roles automatically.
 
-5. Keep the terminal open while the bot is running. Use `Ctrl+C` to stop it.
+Existing command names and features remain in the existing cogs.
 
-## Configuration
-
-- `GUILD_ID` is set to the Atlanta Roleplay server ID in `.env.example`.
-- The Session Management role ID is configured in `config.py` as `1538727238353289297`.
-- Session announcements ping only that configured role. The role must exist in the server, and the bot must have permission to send messages in the announcement channel.
-- Management actions and session audit records are sent to the configured `bot_logs` channel.
-- Ticket transcripts and ticket audit records use the configured `ticket_logs` channel.
-- Session announcements are posted in the channel where the session command is run.
-
-## Security and data
-
-- Never share `.env` or post your bot token in chats, screenshots, repositories, or support requests.
-- `.env`, local databases, virtual environments, Python caches, and editor-specific files are excluded from the project archive.
-- If your token was included in a shared ZIP or repository, reset it in the Discord Developer Portal and update your local `.env` file.
-- The local SQLite database is created automatically when the bot starts. Back up your existing `atlanta_roleplay.db` before replacing or moving project files if you need to preserve records.
-
-## Notes
-
-Slash commands are synced to the configured server at startup. Role hierarchy and channel permissions still apply: the bot's highest role must be above any role it assigns, and the bot needs the appropriate moderation, channel, and message permissions.
+## Important migration note
+The original `config.py` still contains Atlanta Roleplay role/channel IDs and the default guild ID. Before running this on Oakridge, replace those IDs with Oakridge's actual IDs and set the correct `GUILD_ID`. The discovery panel is a review aid, not an automatic ID migration. Back up the SQLite database before deploying. Never commit `.env` or share the bot token.
