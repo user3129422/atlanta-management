@@ -14,6 +14,15 @@ async def initialize_database():
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        async with db.execute("PRAGMA table_info(infractions)") as cursor:
+            columns = {row[1] for row in await cursor.fetchall()}
+        for name, declaration in (
+            ("voided_by", "INTEGER"),
+            ("void_reason", "TEXT"),
+            ("voided_at", "TEXT"),
+        ):
+            if name not in columns:
+                await db.execute("ALTER TABLE infractions ADD COLUMN " + name + " " + declaration)
 
         await db.execute("""
             CREATE TABLE IF NOT EXISTS staff_history (
@@ -26,7 +35,6 @@ async def initialize_database():
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
-
         await db.execute("""
             CREATE TABLE IF NOT EXISTS loa_requests (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -39,7 +47,6 @@ async def initialize_database():
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
-
         await db.execute("""
             CREATE TABLE IF NOT EXISTS sessions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -51,7 +58,6 @@ async def initialize_database():
                 ended_at TEXT
             )
         """)
-
         await db.execute("""
             CREATE TABLE IF NOT EXISTS session_attendance (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -61,7 +67,6 @@ async def initialize_database():
                 UNIQUE(session_id, user_id)
             )
         """)
-
         await db.execute("""
             CREATE TABLE IF NOT EXISTS roblox_links (
                 guild_id INTEGER NOT NULL,
@@ -73,7 +78,6 @@ async def initialize_database():
                 UNIQUE(guild_id, roblox_id)
             )
         """)
-
         await db.execute("""
             CREATE TABLE IF NOT EXISTS tickets (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -87,5 +91,13 @@ async def initialize_database():
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
-
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS guild_settings (
+                guild_id INTEGER NOT NULL,
+                setting_key TEXT NOT NULL,
+                setting_value TEXT NOT NULL,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (guild_id, setting_key)
+            )
+        """)
         await db.commit()
