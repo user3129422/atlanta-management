@@ -61,7 +61,7 @@ def ticket_embed(ticket_number, ticket_type, opener, reason, status="Open", clai
         title=f"{BRAND} | {ticket_type.upper()}",
         description=f"Your request has been registered with {BRAND} Support.\n\nPlease keep messages relevant to this request and provide any information needed to review it.",
         status="info",
-        reference=f"CASE-{ticket_number:04d}",
+        reference=f"ACR-{ticket_number:04d}",
         target=opener,
         category=ticket_type,
     )
